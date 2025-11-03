@@ -1,0 +1,300 @@
+﻿@model BikeStoreApp.Models.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .dashboard-panel {
+        background-color: #e0f2f7; /* Light blue background for consistency */
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        display: flex; /* For flex-direction: column; if needed */
+        flex-direction: column;
+        height: 100%; /* Ensure panels fill height in a flex container */
+    }
+
+        .dashboard-panel h3, .dashboard-panel h4 {
+            color: #5c2d91; /* Office Violet for headings */
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .control-label {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-control[readonly] {
+        background-color: #f8f8f8;
+    }
+
+    /* Style for the buttons at the top of each quadrant */
+    .quadrant-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .quadrant-buttons .btn {
+        margin-left: 5px; /* Space between buttons */
+    }
+</style>
+
+@using (Html.BeginForm("Index", "Maintain", FormMethod.Get, new { id = "dashboardForm" }))
+{
+    @Html.Hidden("staffId", Model.SelectedStaffId)
+    @Html.Hidden("customerId", Model.SelectedCustomerId)
+    @Html.Hidden("productId", Model.SelectedProductId)
+}
+
+<div class="row">
+    @* Staff Section *@
+    <div class="col-md-4" id="staffPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                @using (Html.BeginForm("Index", "Maintain", FormMethod.Get, new { id = "staffSelectForm" }))
+                {
+                    @Html.Hidden("customerId", Model.SelectedCustomerId)
+                    @Html.Hidden("productId", Model.SelectedProductId)
+                    @Html.DropDownList("staffId", new SelectList(Model.StaffList, "Value", "Text", Model.SelectedStaffId), new { @class = "form-control", onchange = "this.form.submit();" })
+                }
+            </div>
+
+            @* Staff Details Display *@
+            @if (Model.CurrentStaff != null)
+            {
+                <div class="form-section">
+                    @using (Html.BeginForm("SaveStaff", "Maintain", FormMethod.Post, new { id = "staffSaveForm-" + Model.CurrentStaff.StaffId }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CurrentStaff.StaffId)
+
+                        @Html.LabelFor(m => m.CurrentStaff.FirstName)
+                        @Html.TextBoxFor(m => m.CurrentStaff.FirstName, new { @class = "form-control" })
+
+                        @Html.LabelFor(m => m.CurrentStaff.LastName)
+                        @Html.TextBoxFor(m => m.CurrentStaff.LastName, new { @class = "form-control" })
+
+                        @Html.Label("Staff ID")
+                        @Html.TextBoxFor(m => m.CurrentStaff.StaffId, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.Label("Staff Summary")
+                        <textarea class="form-control" rows="5" readonly>@Model.CurrentStaff.Summary</textarea>
+
+                        @* --- BUTTONS FIXED WITH SPACING --- *@
+                        <div style="margin-top: 15px;">
+                            <button type="submit" class="btn btn-success" style="margin-right: 5px;">Save</button>
+                            <a href="@Url.Action("Details", "staffs", new { id = Model.CurrentStaff.StaffId })" class="btn btn-info" style="margin-right: 5px;">Details</a>
+                            <button type="button" class="btn btn-danger js-delete-btn" data-type="Staff" data-id="@Model.CurrentStaff.StaffId">Delete</button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>No staff records found.</p>
+            }
+
+            @* Pagination section removed *@
+        </div>
+    </div>
+
+    @* Customers Section *@
+    <div class="col-md-4" id="customerPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                @* --- HEADING REPLACED WITH DROPDOWN --- *@
+                @using (Html.BeginForm("Index", "Maintain", FormMethod.Get, new { id = "customerSelectForm" }))
+                {
+                    @Html.Hidden("staffId", Model.SelectedStaffId)
+                    @Html.Hidden("productId", Model.SelectedProductId)
+                    @Html.DropDownList("customerId", new SelectList(Model.CustomerList, "Value", "Text", Model.SelectedCustomerId), new { @class = "form-control", onchange = "this.form.submit();" })
+                }
+            </div>
+
+            @* Customer Details Display *@
+            @if (Model.CurrentCustomer != null)
+            {
+                <div class="form-section">
+                    @using (Html.BeginForm("SaveCustomer", "Maintain", FormMethod.Post, new { id = "customerSaveForm-" + Model.CurrentCustomer.CustomerId }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CurrentCustomer.CustomerId)
+
+                        @Html.LabelFor(m => m.CurrentCustomer.FirstName)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.FirstName, new { @class = "form-control" })
+
+                        @Html.LabelFor(m => m.CurrentCustomer.LastName)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.LastName, new { @class = "form-control" })
+
+                        @Html.Label("Customer ID")
+                        @Html.TextBoxFor(m => m.CurrentCustomer.CustomerId, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.LabelFor(m => m.CurrentCustomer.Street)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.Street, new { @class = "form-control" })
+                        @Html.LabelFor(m => m.CurrentCustomer.City)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.City, new { @class = "form-control" })
+                        @Html.LabelFor(m => m.CurrentCustomer.State)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.State, new { @class = "form-control" })
+                        @Html.LabelFor(m => m.CurrentCustomer.ZipCode)
+                        @Html.TextBoxFor(m => m.CurrentCustomer.ZipCode, new { @class = "form-control" })
+
+                        @Html.Label("Customer Summary")
+                        <textarea class="form-control" rows="5" readonly>@Model.CurrentCustomer.Summary</textarea>
+
+                        @* --- BUTTONS FIXED WITH SPACING --- *@
+                        <div style="margin-top: 15px;">
+                            <button type="submit" class="btn btn-success" style="margin-right: 5px;">Save</button>
+                            <a href="@Url.Action("Details", "customers", new { id = Model.CurrentCustomer.CustomerId })" class="btn btn-info" style="margin-right: 5px;">Details</a>
+                            <button type="button" class="btn btn-danger js-delete-btn" data-type="Customer" data-id="@Model.CurrentCustomer.CustomerId">Delete</button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>No customer records found.</p>
+            }
+
+            @* Pagination section removed *@
+        </div>
+    </div>
+
+    @* Products Section *@
+    <div class="col-md-4" id="productPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                @* --- HEADING REPLACED WITH DROPDOWN --- *@
+                @using (Html.BeginForm("Index", "Maintain", FormMethod.Get, new { id = "productSelectForm" }))
+                {
+                    @Html.Hidden("staffId", Model.SelectedStaffId)
+                    @Html.Hidden("customerId", Model.SelectedCustomerId)
+                    @Html.DropDownList("productId", new SelectList(Model.ProductList, "Value", "Text", Model.SelectedProductId), new { @class = "form-control", onchange = "this.form.submit();" })
+                }
+            </div>
+
+            @* Product Details Display *@
+            @if (Model.CurrentProduct != null)
+            {
+                <div class="form-section">
+                    @* Filter section removed *@
+                    <hr />
+
+                    @using (Html.BeginForm("SaveProduct", "Maintain", FormMethod.Post, new { id = "productSaveForm-" + Model.CurrentProduct.ProductId }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CurrentProduct.ProductId)
+
+                        <label>Product Name</label>
+                        @Html.TextBoxFor(m => m.CurrentProduct.ProductName, new { @class = "form-control" })
+
+                        <label>List Price</label>
+                        @Html.TextBoxFor(m => m.CurrentProduct.ListPrice, new { @class = "form-control" })
+
+                        <div class="product-image-container">
+                            @if (!string.IsNullOrEmpty(Model.CurrentProduct.ImageFileName))
+                            {
+                                <img src="~/Images/@Model.CurrentProduct.ImageFileName" alt="@Model.CurrentProduct.ProductName" class="product-image" />
+                            }
+                            else
+                            {
+                                <p>No Image Available</p>
+                            }
+                        </div>
+
+                        @* --- BUTTONS FIXED WITH SPACING --- *@
+                        <div style="margin-top: 15px;">
+                            <button type="submit" class="btn btn-success" style="margin-right: 5px;">Save</button>
+                            <a href="@Url.Action("Details", "products", new { id = Model.CurrentProduct.ProductId })" class="btn btn-info" style="margin-right: 5px;">Details</a>
+                            <button type="button" class="btn btn-danger js-delete-btn" data-type="Product" data-id="@Model.CurrentProduct.ProductId">Delete</button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>No product records found.</p>
+            }
+
+            @* Pagination section removed *@
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script typeit="text/javascript">
+        $(function () {
+
+            // --- AJAX FORM SUBMISSION FOR SAVE ---
+            $('form:not(#dashboardForm):not(#staffSelectForm):not(#customerSelectForm):not(#productSelectForm)').on('submit', function (e) {
+                e.preventDefault();
+                var form = $(this);
+
+                if (!form.valid()) { return; }
+
+                $.ajax({
+                    url: form.attr('action'),
+                    method: form.attr('method'),
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message); // Success!
+                        } else {
+                            alert("Error: " + response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("An error occurred while saving.");
+                    }
+                });
+            });
+
+            // --- AJAX DELETE BUTTON ---
+            $('.js-delete-btn').on('click', function () {
+                var $button = $(this);
+                var type = $button.data('type');
+                var id = $button.data('id');
+                var token = $button.closest('form').find('input[name="__RequestVerificationToken"]').val();
+
+                // 1. Create a "base" URL from Razor
+                var baseUrl = '@Url.Action("placeholder", "Maintain")';
+
+                // 2. Build the correct URL in JavaScript
+                var deleteUrl = baseUrl.replace("placeholder", "Delete" + type);
+
+                if (confirm("Are you sure you want to delete this " + type + "?")) {
+                    $.ajax({
+                        url: deleteUrl, // 3. Use the new, correct JavaScript URL
+                        method: 'POST',
+                        data: {
+                            id: id,
+                            __RequestVerificationToken: token
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                alert(response.message);
+                                location.reload(); // Reload the whole page to update dropdowns
+                            } else {
+                                alert("Error: " + response.message);
+                            }
+                        },
+                        error: function () {
+                             alert("An error occurred while deleting.");
+                        }
+                    });
+                }
+            });
+
+            // Pagination script removed as it's no longer needed
+        });
+    </script>
+}

@@ -1,0 +1,335 @@
+﻿@model BikeStoreApp.Models.HomeViewModel
+@{
+    ViewBag.Title = "CoolBikes Dashoard";
+}
+
+<div class="jumbotron text-center">
+    <h1> CoolBikes Dashboard</h1>
+    <p class="lead"> All Wheels In One Place </p>
+</div>
+
+@* Hidden form for pagination and filters submission *@
+@using (Html.BeginForm("Index", "Home", FormMethod.Get, new { id = "dashboardForm" }))
+{
+    @Html.HiddenFor(m => m.StaffFirstNameSearch)
+    @Html.HiddenFor(m => m.StaffLastNameSearch)
+    @Html.HiddenFor(m => m.BrandSearch)
+    @Html.HiddenFor(m => m.CategorySearch)
+    @Html.HiddenFor(m => m.StaffCurrentPage, new { id = "staffCurrentPage" })
+    @Html.HiddenFor(m => m.CustomerCurrentPage, new { id = "customerCurrentPage" })
+    @Html.HiddenFor(m => m.ProductCurrentPage, new { id = "productCurrentPage" })
+}
+
+<div class="row">
+    @* Staff Section *@
+    <div class="col-md-4" id="staffPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h2>Staff</h2>
+                <button type="button" class="btn btn-primary js-create-btn"
+                        data-url="@Url.Action("CreatePartial", "Home")"
+                        data-title="Create New Staff">
+                    Create
+                </button>
+            </div>
+
+            @* Staff Details Display *@
+            @if (Model.StaffDisplays != null && Model.StaffDisplays.Any())
+            {
+                var currentStaff = Model.StaffDisplays.Skip((Model.StaffCurrentPage - 1) * Model.StaffPageSize).Take(Model.StaffPageSize).FirstOrDefault();
+                if (currentStaff != null)
+                {
+                    <div class="form-section">
+                        @Html.LabelFor(m => currentStaff.FirstName)
+                        @Html.TextBoxFor(m => currentStaff.FirstName, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.LabelFor(m => currentStaff.LastName)
+                        @Html.TextBoxFor(m => currentStaff.LastName, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.Label("Staff ID")
+                        @Html.TextBoxFor(m => currentStaff.StaffId, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.Label("Staff Summary")
+                        <textarea class="form-control" rows="5" readonly>@currentStaff.Summary</textarea>
+
+                    </div> }
+            }
+            else
+            {
+                <p>No staff records found.</p>
+            }
+
+            @* Staff Pagination *@
+            <div class="pagination-controls">
+                <button type="button" class="js-page-nav" data-type="staff" data-page="1" @(Model.StaffCurrentPage == 1 ? "disabled" : "")>
+                    &laquo; First
+                </button>
+                <button type="button" class="js-page-nav" data-type="staff" data-page="@(Model.StaffCurrentPage - 1)" @(Model.StaffCurrentPage == 1 ? "disabled" : "")>
+                    &lt; Previous
+                </button>
+                @for (int i = Math.Max(1, Model.StaffCurrentPage - 2); i <= Math.Min(Model.StaffTotalPages, Model.StaffCurrentPage + 2); i++)
+                {
+                    <button type="button" class="js-page-nav @(i == Model.StaffCurrentPage ? "active" : "")" data-type="staff" data-page="@i">
+                        @i
+                    </button>
+                }
+                @if (Model.StaffCurrentPage + 2 < Model.StaffTotalPages)
+                {
+                    <span>...</span>
+                    <button type="button" class="js-page-nav" data-type="staff" data-page="@Model.StaffTotalPages">
+                        @Model.StaffTotalPages
+                    </button>
+                }
+                <button type="button" class="js-page-nav" data-type="staff" data-page="@(Model.StaffCurrentPage + 1)" @(Model.StaffCurrentPage >= Model.StaffTotalPages ? "disabled" : "")>
+                    Next &gt;
+                </button>
+                <button type="button" class="js-page-nav" data-type="staff" data-page="@Model.StaffTotalPages" @(Model.StaffCurrentPage >= Model.StaffTotalPages ? "disabled" : "")>
+                    Last &raquo;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* Customers Section *@
+    <div class="col-md-4" id="customerPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h2>Customers</h2>
+                <button type="button" class="btn btn-primary js-create-btn"
+                        data-url="@Url.Action("CreatePartialCustomer", "Home")" @* Updated URL *@
+                        data-title="Create New Customer">
+                    Create
+                </button>
+            </div>
+
+            @* Customer Details Display *@
+            @if (Model.CustomerDisplays != null && Model.CustomerDisplays.Any())
+            {
+                var currentCustomer = Model.CustomerDisplays.Skip((Model.CustomerCurrentPage - 1) * Model.CustomerPageSize).Take(Model.CustomerPageSize).FirstOrDefault();
+                if (currentCustomer != null)
+                {
+                    <div class="form-section">
+                        @Html.LabelFor(m => currentCustomer.FirstName)
+                        @Html.TextBoxFor(m => currentCustomer.FirstName, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.LabelFor(m => currentCustomer.LastName)
+                        @Html.TextBoxFor(m => currentCustomer.LastName, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.Label("Customer ID")
+                        @Html.TextBoxFor(m => currentCustomer.CustomerId, new { @class = "form-control", @readonly = "readonly" })
+
+                        @Html.Label("Customer Summary")
+                        <textarea class="form-control" rows="5" readonly>@currentCustomer.Summary</textarea>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>No customer records found.</p>
+            }
+
+            @* Customer Pagination *@
+            <div class="pagination-controls">
+                <button type="button" class="js-page-nav" data-type="customer" data-page="1" @(Model.CustomerCurrentPage == 1 ? "disabled" : "")>
+                    &laquo; First
+                </button>
+                <button type="button" class="js-page-nav" data-type="customer" data-page="@(Model.CustomerCurrentPage - 1)" @(Model.CustomerCurrentPage == 1 ? "disabled" : "")>
+                    &lt; Previous
+                </button>
+                @for (int i = Math.Max(1, Model.CustomerCurrentPage - 2); i <= Math.Min(Model.CustomerTotalPages, Model.CustomerCurrentPage + 2); i++)
+                {
+                    <button type="button" class="js-page-nav @(i == Model.CustomerCurrentPage ? "active" : "")" data-type="customer" data-page="@i">
+                        @i
+                    </button>
+                }
+                @if (Model.CustomerCurrentPage + 2 < Model.CustomerTotalPages)
+                {
+                    <span>...</span>
+                    <button type="button" class="js-page-nav" data-type="customer" data-page="@Model.CustomerTotalPages">
+                        @Model.CustomerTotalPages
+                    </button>
+                }
+                <button type="button" class="js-page-nav" data-type="customer" data-page="@(Model.CustomerCurrentPage + 1)" @(Model.CustomerCurrentPage >= Model.CustomerTotalPages ? "disabled" : "")>
+                    Next &gt;
+                </button>
+                <button type="button" class="js-page-nav" data-type="customer" data-page="@Model.CustomerTotalPages" @(Model.CustomerCurrentPage >= Model.CustomerTotalPages ? "disabled" : "")>
+                    Last &raquo;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* Products Section *@
+    <div class="col-md-4" id="productPanelWrapper">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                @* Product Details Display *@
+                @if (Model.ProductDisplays != null && Model.ProductDisplays.Any())
+                {
+                    var currentProduct = Model.ProductDisplays.Skip((Model.ProductCurrentPage - 1) * Model.ProductPageSize).Take(Model.ProductPageSize).FirstOrDefault();
+                    if (currentProduct != null)
+                    {
+                        <div class="form-section">
+                            <h2>Product Details</h2>
+                            <br />
+                            <br />
+                            @* Product filtering in the header as per wireframe *@
+                            @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { id = "productFilterForm" }))
+                            {
+                                @Html.HiddenFor(m => m.StaffCurrentPage)
+                                @Html.HiddenFor(m => m.CustomerCurrentPage)
+                                @Html.HiddenFor(m => m.ProductCurrentPage)
+                                @Html.HiddenFor(m => m.StaffFirstNameSearch)
+                                @Html.HiddenFor(m => m.StaffLastNameSearch)
+
+                                <div class="form-group">
+                                    @Html.DropDownListFor(m => m.BrandSearch, (SelectList)ViewBag.BrandList, "Filter Brand", new { @class = "form-control", onchange = "document.getElementById('productFilterForm').submit();" })
+                                </div>
+
+                                <br />
+
+                                <div class="form-group">
+                                    @Html.DropDownListFor(m => m.CategorySearch, (SelectList)ViewBag.CategoryList, "Filter Category", new { @class = "form-control", onchange = "document.getElementById('productFilterForm').submit();" })
+                                </div>
+
+                                <br />
+                            }
+
+                            <label>Product Name</label>
+                            <input type="text" class="form-control" readonly value="@currentProduct.ProductName" />
+
+                            <label>List Price</label>
+                            <input type="text" class="form-control" readonly value="@currentProduct.ListPrice.ToString("C")" />
+
+                            <div class="product-image-container">
+                                @if (!string.IsNullOrEmpty(currentProduct.ImageFileName))
+                                {
+                                    <img src="~/Images/@currentProduct.ImageFileName" alt="@currentProduct.ProductName" class="product-image" />
+                                }
+                                else
+                                {
+                                    <p>No Image Available</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No product records found.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal Placeholder starts here *@
+<div class="modal fade" id="formModal" tabindex="-1" role="dialog" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="formModalLabel">Create</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(function () {
+
+            //"panel reload" function
+            function reloadPanel(type) {
+                var targetWrapper = "#" + type + "PanelWrapper"; 
+                var formData = $('#dashboardForm').serialize();
+                var url = '@Url.Action("Index", "Home")' + '?' + formData;
+
+                $(targetWrapper).css('opacity', 0.5);
+
+                // Use jQuery.load() with a fragment selector.
+                // This fetches the whole page, but only grabs the *content*
+                // of the matching panel and injects it here.
+                $(targetWrapper).load(url + " " + targetWrapper + " > *", function (response, status, xhr) {
+                    if (status == "error") {
+                        alert("Error: Could not reload the " + type + " panel.");
+                    }
+                    $(targetWrapper).css('opacity', 1); // Restore opacity on complete
+                });
+            }
+
+            // Handle click event for all create buttons
+            $('.js-create-btn').on('click', function (e) {
+                var url = $(this).data('url');
+                var title = $(this).data('title');
+                $('#formModalLabel').text(title);
+                $.get(url, function (data) {
+                    $('#formModal .modal-body').html(data);
+                    $.validator.unobtrusive.parse("#formModal .modal-body");
+                    $('#formModal').modal('show');
+                });
+            });
+
+            // Handle form submission via AJAX
+            $('#formModal').on('submit', 'form', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                if (form.valid()) {
+                    $.ajax({
+                        url: form.attr('action'),
+                        method: form.attr('method'),
+                        data: form.serialize(),
+                        success: function (response) {
+                            if (response.success) {
+                                $('#formModal').modal('hide');
+
+                                // --- FIX IS HERE ---
+                                // Instead of location.reload(), find out which
+                                // form it was and reload the correct panel.
+                                var formId = form.attr('id');
+                                if (formId === 'createStaffForm') {
+                                    reloadPanel('staff');
+                                } else if (formId === 'createCustomerForm') {
+                                    reloadPanel('customer');
+                                }
+                                // --------------------
+
+                            } else {
+                                alert("There was an error saving the record: " + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("AJAX Error:", status, error, xhr.responseText);
+                            alert("An unexpected error occurred. Check console for details.");
+                        }
+                    });
+                }
+            });
+
+            // Handle pagination clicks
+            $('.js-page-nav').on('click', function () {
+                var $button = $(this);
+                if ($button.is(':disabled')) {
+                    return; // Do nothing if disabled
+                }
+
+                var type = $button.data('type'); // 'staff', 'customer', or 'product'
+                var page = $button.data('page');
+
+                // Update the hidden input field
+                $('#' + type + 'CurrentPage').val(page);
+
+                // --- FIX IS HERE ---
+                // Instead of form.submit(), call our new reload function
+                reloadPanel(type);
+                // --------------------
+            });
+        });
+    </script>
+    }
+}
